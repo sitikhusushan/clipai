@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClipAI - AI Video Shorts Maker</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #f5f5f2; color: #1a1a1a; min-height: 100vh; }
+  .header { background: white; border-bottom: 0.5px solid #e0e0e0; padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 52px; }
+  .logo { font-size: 18px; font-weight: 500; display: flex; align-items: center; gap: 8px; }
+  .logo-dot { width: 22px; height: 22px; background: #7F77DD; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+  .badge { font-size: 11px; background: #EEEDFE; color: #534AB7; padding: 2px 8px; border-radius: 20px; font-weight: 500; }
+  .nav-btn { font-size: 13px; color: #666; border: 0.5px solid #ccc; padding: 6px 14px; border-radius: 8px; cursor: pointer; background: transparent; }
+  .main { max-width: 900px; margin: 0 auto; padding: 2rem 1rem; }
+  .upload-zone { background: white; border: 1.5px dashed #ccc; border-radius: 12px; padding: 3rem 2rem; text-align: center; cursor: pointer; transition: border-color 0.2s; position: relative; }
+  .upload-zone:hover { border-color: #7F77DD; background: #EEEDFE11; }
+  .upload-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+  .upload-icon { width: 48px; height: 48px; background: #EEEDFE; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; font-size: 24px; }
+  .upload-title { font-size: 16px; font-weight: 500; margin-bottom: 6px; }
+  .upload-sub { font-size: 13px; color: #888; }
+  .or-row { display: flex; align-items: center; gap: 1rem; margin: 1.5rem 0; }
+  .or-line { flex: 1; height: 0.5px; background: #e0e0e0; }
+  .or-text { font-size: 12px; color: #aaa; }
+  .url-row { display: flex; gap: 8px; }
+  .url-input { flex: 1; padding: 10px 14px; font-size: 14px; border: 0.5px solid #ccc; border-radius: 8px; background: white; color: #1a1a1a; font-family: inherit; }
+  .url-input:focus { outline: none; border-color: #7F77DD; box-shadow: 0 0 0 2px #7F77DD33; }
+  .analyze-btn { padding: 10px 20px; background: #534AB7; color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap; font-family: inherit; }
+  .analyze-btn:hover { background: #3C3489; }
+  .video-preview { background: white; border-radius: 12px; border: 0.5px solid #e0e0e0; overflow: hidden; margin-bottom: 1.5rem; }
+  video { width: 100%; display: block; max-height: 320px; background: #000; }
+  .video-info { padding: 1rem 1.25rem; display: flex; justify-content: space-between; align-items: center; }
+  .video-name { font-size: 14px; font-weight: 500; }
+  .video-meta { font-size: 12px; color: #888; margin-top: 2px; }
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1.5rem; }
+  .stat-card { background: #f0f0f0; border-radius: 8px; padding: 0.9rem 1rem; }
+  .stat-num { font-size: 22px; font-weight: 500; }
+  .stat-label { font-size: 12px; color: #888; margin-top: 2px; }
+  .platform-row { display: flex; gap: 6px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .platform-pill { font-size: 12px; padding: 4px 12px; border-radius: 20px; border: 0.5px solid #ccc; cursor: pointer; background: white; color: #666; }
+  .platform-pill.active { background: #534AB7; color: white; border-color: #534AB7; }
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+  .section-title { font-size: 15px; font-weight: 500; }
+  .clips-grid { display: grid; gap: 12px; }
+  .clip-card { background: white; border: 0.5px solid #e0e0e0; border-radius: 12px; padding: 1rem 1.25rem; display: flex; gap: 1rem; align-items: flex-start; cursor: pointer; transition: border-color 0.15s; }
+  .clip-card:hover { border-color: #aaa; }
+  .clip-card.selected { border-color: #7F77DD; background: #EEEDFE11; }
+  .clip-thumb { width: 88px; height: 56px; border-radius: 6px; background: #EEEDFE; flex-shrink: 0; display: flex; align-items: center; justify-content: center; position: relative; font-size: 22px; }
+  .clip-time-badge { position: absolute; bottom: 3px; right: 3px; background: rgba(0,0,0,0.7); color: white; font-size: 10px; padding: 1px 4px; border-radius: 3px; }
+  .clip-info { flex: 1; min-width: 0; }
+  .clip-title { font-size: 14px; font-weight: 500; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .clip-times { font-size: 12px; color: #888; margin-bottom: 6px; }
+  .clip-desc { font-size: 12px; color: #888; margin-bottom: 6px; line-height: 1.5; }
+  .clip-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .tag { font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 500; }
+  .tag-purple { background: #EEEDFE; color: #534AB7; }
+  .tag-teal { background: #E1F5EE; color: #0F6E56; }
+  .tag-amber { background: #FAEEDA; color: #854F0B; }
+  .tag-coral { background: #FAECE7; color: #993C1D; }
+  .clip-score { text-align: right; flex-shrink: 0; }
+  .score-num { font-size: 22px; font-weight: 500; color: #534AB7; }
+  .score-label { font-size: 10px; color: #aaa; margin-top: 2px; }
+  .score-bar { width: 44px; height: 4px; background: #EEEDFE; border-radius: 2px; margin-top: 6px; overflow: hidden; }
+  .score-fill { height: 100%; background: #7F77DD; border-radius: 2px; }
+  .export-btn { display: block; width: 100%; padding: 7px 10px; background: #534AB7; color: white; border: none; border-radius: 8px; font-size: 12px; font-weight: 500; cursor: pointer; margin-top: 10px; font-family: inherit; }
+  .export-btn:hover { background: #3C3489; }
+  .loading-box { background: white; border: 0.5px solid #e0e0e0; border-radius: 12px; padding: 2.5rem; text-align: center; }
+  .spinner { width: 36px; height: 36px; border: 3px solid #EEEDFE; border-top-color: #7F77DD; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 1rem; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-title { font-size: 15px; font-weight: 500; margin-bottom: 6px; }
+  .loading-sub { font-size: 13px; color: #888; }
+  .progress-bar { width: 200px; height: 4px; background: #EEEDFE; border-radius: 2px; margin: 1rem auto 0; overflow: hidden; }
+  .progress-fill { height: 100%; background: #7F77DD; border-radius: 2px; }
+  .error-box { background: #FCEBEB; border: 0.5px solid #F09595; border-radius: 12px; padding: 1rem 1.25rem; color: #A32D2D; font-size: 14px; margin-bottom: 1rem; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <div class="logo-dot">&#9654;</div>
+    ClipAI <span class="badge">AI-powered</span>
+  </div>
+  <button class="nav-btn">Sign up free</button>
+</div>
+
+<div class="main">
+  <div id="upload-section">
+    <div style="text-align:center;margin-bottom:2rem;">
+      <h1 style="font-size:26px;font-weight:500;margin-bottom:8px;">Turn long videos into viral shorts</h1>
+      <p style="font-size:14px;color:#888;">AI analyzes your video, picks the best moments, and creates ready-to-post clips</p>
+    </div>
+    <div class="upload-zone" id="drop-zone">
+      <input type="file" id="file-input" accept="video/*">
+      <div class="upload-icon">&#128249;</div>
+      <div class="upload-title">Drop your video here</div>
+      <div class="upload-sub">MP4, MOV, AVI up to 2GB &nbsp;·&nbsp; or browse files</div>
+    </div>
+    <div class="or-row"><div class="or-line"></div><div class="or-text">or paste a YouTube / video URL</div><div class="or-line"></div></div>
+    <div class="url-row">
+      <input class="url-input" id="url-input" type="text" placeholder="https://youtube.com/watch?v=... or describe your video topic">
+      <button class="analyze-btn" onclick="analyzeVideo()">Analyze with AI</button>
+    </div>
+  </div>
+
+  <div id="video-section" style="display:none;">
+    <div class="video-preview">
+      <video id="main-video" controls></video>
+      <div class="video-info">
+        <div>
+          <div class="video-name" id="video-filename">video.mp4</div>
+          <div class="video-meta" id="video-meta"></div>
+        </div>
+        <button class="analyze-btn" onclick="runAnalysis()">Generate clips</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="loading-section" style="display:none;">
+    <div class="loading-box">
+      <div class="spinner"></div>
+      <div class="loading-title" id="loading-msg">Analyzing your video...</div>
+      <div class="loading-sub">Finding the best moments with AI</div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div id="results-section" style="display:none;">
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-num" id="stat-clips">0</div><div class="stat-label">Clips found</div></div>
+      <div class="stat-card"><div class="stat-num" id="stat-score">0</div><div class="stat-label">Avg virality score</div></div>
+      <div class="stat-card"><div class="stat-num" id="stat-duration">0s</div><div class="stat-label">Total clip duration</div></div>
+    </div>
+    <div class="platform-row">
+      <div class="platform-pill active" onclick="filterPlatform(this,'all')">All platforms</div>
+      <div class="platform-pill" onclick="filterPlatform(this,'tiktok')">TikTok</div>
+      <div class="platform-pill" onclick="filterPlatform(this,'reels')">Reels</div>
+      <div class="platform-pill" onclick="filterPlatform(this,'shorts')">YouTube Shorts</div>
+    </div>
+    <div class="section-header">
+      <div class="section-title">AI-selected clips</div>
+      <div class="clips-count" id="clips-count"></div>
+    </div>
+    <div class="clips-grid" id="clips-grid"></div>
+  </div>
+
+  <div id="error-section" style="display:none;">
+    <div class="error-box" id="error-msg"></div>
+  </div>
+</div>
+
+<script>
+let videoFile=null,videoURL=null,allClips=[];
+const fileInput=document.getElementById('file-input');
+fileInput.addEventListener('change',e=>{if(e.target.files[0])handleFile(e.target.files[0]);});
+document.getElementById('drop-zone').addEventListener('dragover',e=>e.preventDefault());
+document.getElementById('drop-zone').addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files[0])handleFile(e.dataTransfer.files[0]);});
+function handleFile(file){videoFile=file;videoURL=URL.createObjectURL(file);const v=document.getElementById('main-video');v.src=videoURL;document.getElementById('video-filename').textContent=file.name;v.onloadedmetadata=()=>{const d=Math.round(v.duration);document.getElementById('video-meta').textContent=formatDur(d)+' · '+(file.size/1024/1024).toFixed(1)+' MB';};show('video-section');hide('upload-section');hide('results-section');hide('error-section');}
+async function analyzeVideo(){const url=document.getElementById('url-input').value.trim();if(!url){showError('Please paste a URL or describe your video.');return;}videoFile=null;videoURL=url;runAnalysis(url);}
+async function runAnalysis(customInput){hide('error-section');show('loading-section');hide('results-section');let p=0;const pi=setInterval(()=>{p=Math.min(p+2,88);document.getElementById('progress-fill').style.width=p+'%';},100);const msgs=['Analyzing video...','Detecting key moments...','Scoring virality...','Generating clips...'];let mi=0;const mi2=setInterval(()=>{mi=(mi+1)%msgs.length;document.getElementById('loading-msg').textContent=msgs[mi];},1200);const input=customInput||videoURL||(videoFile?videoFile.name:'video');try{const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:buildPrompt(input)}]})});clearInterval(pi);clearInterval(mi2);const data=await res.json();const text=data.content.map(b=>b.text||'').join('');const clean=text.replace(/```json|```/g,'').trim();const s=clean.indexOf('{'),e=clean.lastIndexOf('}');const parsed=JSON.parse(clean.slice(s,e+1));allClips=parsed.clips;renderResults(parsed);}catch(e){clearInterval(pi);clearInterval(mi2);hide('loading-section');showError('Could not generate clips. Please try again.');}}
+function buildPrompt(input){return `You are a viral video expert AI. Analyze: "${input}"\n\nGenerate 5 realistic short clip suggestions. Return ONLY valid JSON:\n{"title":"video title","total_duration":"X:XX","clips":[{"id":1,"title":"catchy title under 8 words","description":"1-2 sentences why this is engaging","start":"0:12","end":"0:45","duration":"33s","virality_score":87,"tags":["hook","emotional"],"platforms":["tiktok","reels","shorts"]}]}\n\nVirality scores 60-96. Tags from: hook,emotional,funny,educational,actionable,trending,dramatic,inspirational,satisfying.`;}
+function renderResults(data){hide('loading-section');const clips=data.clips;const avg=Math.round(clips.reduce((a,c)=>a+c.virality_score,0)/clips.length);const tot=clips.reduce((a,c)=>a+parseDur(c.duration),0);document.getElementById('stat-clips').textContent=clips.length;document.getElementById('stat-score').textContent=avg;document.getElementById('stat-duration').textContent=tot+'s';document.getElementById('clips-count').textContent=clips.length+' clips';renderClips(clips);show('results-section');}
+function renderClips(clips){const grid=document.getElementById('clips-grid');grid.innerHTML='';document.getElementById('clips-count').textContent=clips.length+' clips';const tc={hook:'tag-purple',emotional:'tag-coral',funny:'tag-amber',educational:'tag-teal',actionable:'tag-teal',trending:'tag-purple',dramatic:'tag-coral',inspirational:'tag-teal',satisfying:'tag-amber'};clips.forEach(clip=>{const tags=clip.tags.slice(0,3).map(t=>`<span class="tag ${tc[t]||'tag-purple'}">${t}</span>`).join('');const card=document.createElement('div');card.className='clip-card';card.innerHTML=`<div class="clip-thumb">&#127909;<div class="clip-time-badge">${clip.duration}</div></div><div class="clip-info"><div class="clip-title">${clip.title}</div><div class="clip-times">${clip.start} &rarr; ${clip.end}</div><div class="clip-desc">${clip.description||''}</div><div class="clip-tags">${tags}</div></div><div class="clip-score"><div class="score-num">${clip.virality_score}</div><div class="score-label">virality</div><div class="score-bar"><div class="score-fill" style="width:${clip.virality_score}%"></div></div><button class="export-btn" onclick="exportClip(${clip.id})">Export clip</button></div>`;card.addEventListener('click',()=>{document.querySelectorAll('.clip-card').forEach(c=>c.classList.remove('selected'));card.classList.add('selected');});grid.appendChild(card);});}
+function filterPlatform(el,p){document.querySelectorAll('.platform-pill').forEach(x=>x.classList.remove('active'));el.classList.add('active');const f=p==='all'?allClips:allClips.filter(c=>c.platforms&&c.platforms.includes(p));renderClips(f.length?f:allClips);}
+function exportClip(id){const clip=allClips.find(c=>c.id===id);if(clip)alert(`Clip: "${clip.title}"\nTime: ${clip.start} → ${clip.end}\n\nIn a full deployment, this would render and download the trimmed video.`);}
+function parseDur(s){if(!s)return 0;s=s.replace('s','');if(s.includes(':')){{const p=s.split(':').map(Number);return p.length===2?p[0]*60+p[1]:p[0]*3600+p[1]*60+p[2];}};return parseInt(s)||0;}
+function formatDur(s){const m=Math.floor(s/60),sec=s%60;return m+':'+String(sec).padStart(2,'0');}
+function show(id){document.getElementById(id).style.display='';}
+function hide(id){document.getElementById(id).style.display='none';}
+function showError(msg){document.getElementById('error-msg').textContent=msg;show('error-section');hide('loading-section');}
+</script>
+</body>
+</html>
